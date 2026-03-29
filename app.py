@@ -43,7 +43,7 @@ def get_exact_payments(balances):
 
         payment = min(debt_amount, credit_amount)
         settlements.append(
-            f"**{debtor_name}** must pay **{creditor_name}** **${payment:.2f}**")
+            f"**{debtor_name}** must pay **{creditor_name}** **{payment:.2f} L.E.**")
 
         debtors[i][1] -= payment
         creditors[j][1] -= payment
@@ -91,7 +91,7 @@ with left_col:
                     "amount": amount,
                     "involved": involved
                 })
-                st.success(f"Added: {payer} paid ${amount}")
+                st.success(f"Added: {payer} paid {amount} L.E.")
             else:
                 st.error(
                     "Please enter a valid amount and select at least one person.")
@@ -106,13 +106,23 @@ with right_col:
     with st.container(border=True):
         if st.session_state.expenses:
             for i, exp in enumerate(st.session_state.expenses):
-                if exp['desc']:
-                    st.write(
-                        f"**{exp['desc']}**: {exp['payer']} paid **${exp['amount']:.2f}**")
-                else:
-                    st.write(
-                        f"No. {i}: {exp['payer']} paid **${exp['amount']:.2f}**")
-                st.caption(f"*(For: {', '.join(exp['involved'])})*")
+                item_col, btn_col = st.columns([4, 1])
+                with item_col:
+                    if exp['desc']:
+                        st.write(
+                            f"**{exp['desc']}**: {exp['payer']} paid **{exp['amount']:.2f} L.E.**")
+                    else:
+                        st.write(
+                            f"No. {i+1}: {exp['payer']} paid **{exp['amount']:.2f} L.E.**")
+                    st.caption(f"*(For: {', '.join(exp['involved'])})*")
+
+                with btn_col:
+                    # The unique key ensures Streamlit knows exactly which item to delete
+                    if st.button("❌", key=f"delete_{i}"):
+                        # Remove this specific item
+                        st.session_state.expenses.pop(i)
+                        st.rerun()
+            st.divider()
 
             if st.button("🗑️ Clear All Expenses"):
                 st.session_state.expenses = []
